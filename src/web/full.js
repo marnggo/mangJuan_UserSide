@@ -1668,12 +1668,12 @@ S['a-home'] = () => {
   const q = st.search.trim().toLowerCase(), p = st.past[0], a = addrA();
   const list = OLD_TILES.filter(([k, l]) => !q || `${l} ${SVC4[k] || ''} ${((CATS[k] || {}).symptoms || []).join(' ')}`.toLowerCase().includes(q));
   const unread = st.nF.some((n) => n.unread);
-  const ICO4 = { cleaning: 'sparkle', plumbing: 'wrench', locks: 'lock', moving: 'truck' };
-  const svc = ([k, l]) => `<button class="f4svc" data-act="startA" data-arg="${k}">${ic(ICO4[k] || 'wrench', 'f4sico')}<span class="grow"><b>${l}</b><small>${SVC4[k]}</small></span><span class="f4from"><small>from</small><b>${peso(CAT3[k] ? CAT3[k].tiers.q.price : 250)}</b></span>${ic('chevR')}</button>`;
+  const loc = a.id === null ? a.t : `${a.short}, ${a.t.split(',')[0]}`; // no unit yet: just the call to action
+  const svc = ([k, l]) => `<button class="f4svc" data-act="startA" data-arg="${k}">${ic(CATS[k]?.icon || 'wrench', 'f4sico')}<span class="grow"><b>${l}</b><small>${SVC4[k]}</small></span><span class="f4from"><small>from</small><b>${peso(CAT3[k] ? CAT3[k].tiers.q.price : 250)}</b></span>${ic('chevR')}</button>`;
   const again = p && !q ? `<h2 class="f4h">Book again</h2><div class="f4svcs"><button class="f4svc" data-act="rebookF" data-arg="0">${avF(p.manong, 44)}<span class="grow"><b>${p.manong.name}</b><small>${CATS[p.cat].name} • ${dateOf(p)}</small></span><span class="smallbtn">Book</span></button></div>` : '';
   const jobs = q ? '' : `<h2 class="f4h">Recent jobs in your building</h2><div class="f4jobs"><button class="f4job" data-act="sheet" data-arg="job" data-arg2="0"><img src="${A}pipe.png" alt="" /><b>Sink trap seal</b><small>Plumbing • ₱450</small></button><button class="f4job" data-act="sheet" data-arg="job" data-arg2="1"><img src="${A}job2.png" alt="" /><b>Faucet and bidet line</b><small>Plumbing • ₱650</small></button></div>`;
   return tabsF(`${statusBar()}<div class="ohome f4home">
-    <header class="f4hh"><div class="f4row"><button class="f4loc2" data-act="sheet" data-arg="addressA" aria-label="Service address: ${esc(a.short)}, ${esc(a.t.split(',')[0])}. Tap to change">${ic('pin')}<span class="f4locT"><small>Service address</small><b>${esc(a.short)}, ${esc(a.t.split(',')[0])}</b></span>${ic('chevD')}</button>
+    <header class="f4hh"><div class="f4row"><button class="f4loc2" data-act="sheet" data-arg="addressA" aria-label="Service address: ${esc(loc)}. Tap to change">${ic('pin')}<span class="f4locT"><small>Service address</small><b>${esc(loc)}</b></span>${ic('chevD')}</button>
       <button class="f4bell" data-act="go" data-arg="a-notifs" aria-label="Notifications${unread ? ', unread' : ''}">${ic('bell')}${unread ? '<i></i>' : ''}</button></div></header>
     <label class="f4search">${ic('search')}<input data-model="search" data-rerender value="${esc(st.search)}" placeholder="What needs fixing?" aria-label="Search services" /></label>
     <div class="scroll f4body"><h2 class="f4h" style="margin-top:12px">Services</h2>

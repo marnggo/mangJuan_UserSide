@@ -406,7 +406,6 @@ svg.i.fill {
   padding: 12px 24px 34px;
   max-height: 86%;
   overflow: auto;
-  animation: up 0.22s ease;
 }
 .sheet .grab {
   width: 40px;
@@ -664,12 +663,6 @@ svg.i.fill {
   font-weight: 600;
   font-size: 14px;
   min-height: 32px;
-}
-.btn:active,
-.chip:active,
-.opt:active,
-.tile:active {
-  transform: scale(0.98);
 }
 
 /* ==========================================================
@@ -4126,7 +4119,7 @@ svg.i.fill {
 .A .f4thxtop { flex: 1; display: grid; place-items: center; padding-top: 48px; }
 .A .f4thxtop img { width: 230px; max-width: 70%; }
 .A .f4thxsheet { background: #fff; border-radius: 28px 28px 0 0; padding: 26px 24px 40px; }
-.A .f4kick { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7a5a00; }
+.A .f4kick { font-size: 13px; font-weight: 700; color: #7a5a00; }
 .A .f4thxsheet h1 { font-size: 30px; margin: 6px 0 8px; letter-spacing: -0.01em; }
 .A .f4thxsheet p { margin: 0 0 18px; color: #555; font-size: 15px; line-height: 1.45; }
 .A .f4thxsheet .kv { margin-bottom: 20px; }
@@ -4220,3 +4213,55 @@ svg.i.fill {
 
 /* Flow 4 v0.8: plain service icons, same style as Flow 1 (no tile or color behind them) */
 .A .f4svc > svg.f4sico { flex: none; width: 28px; height: 28px; stroke-width: 1.5; color: var(--ink); margin-right: 2px; }
+/* ===== Feel: every tap answers (see render() in app.js) ===== */
+/* :where() keeps these at zero specificity, so any component's own transition or press style still wins. */
+:where(.phone) :where(button, [data-act]:not(.scrim)) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    scale 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+:where(.phone) :where(button, [data-act]:not(.scrim)):active:not(:disabled) {
+  scale: 0.97;
+  transition-duration: 0.06s;
+}
+:where(.phone) .tapped { animation: tapped 0.34s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes tapped { from { scale: 0.94; } }
+
+.screen.enter-fwd { animation: screen-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.screen.enter-back { animation: screen-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; --from: -20px; }
+.screen.enter-tab { animation: screen-fade 0.18s ease-out both; }
+@keyframes screen-in { from { opacity: 0; translate: var(--from, 20px) 0; } }
+@keyframes screen-fade { from { opacity: 0; } }
+
+.sheet { animation: sheet-in 0.34s cubic-bezier(0.2, 0.85, 0.25, 1); }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+.scrim.still,
+.scrim.still .sheet { animation: none; }
+.scrim.leaving { pointer-events: none; animation: scrim-out 0.22s ease forwards; }
+.scrim.leaving .sheet { animation: sheet-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards; }
+@keyframes scrim-out { to { opacity: 0; } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen[class*='enter-'],
+  .sheet,
+  .tapped,
+  .scrim.leaving,
+  .scrim.leaving .sheet { animation: none; }
+  .scrim.leaving { display: none; }
+  :where(.phone) :where(button, [data-act]):active { scale: none; }
+}
+
+/* Home service rows while the catalogue loads */
+.f5skel .f4svc { pointer-events: none; }
+.f5skel i { display: block; border-radius: 8px; background: linear-gradient(90deg, #eee 25%, #f6f6f6 50%, #eee 75%) 0 0 / 200% 100%; animation: skel 1.2s linear infinite; }
+.f5skel .f4svc > i { width: 24px; height: 24px; flex: none; }
+.f5skel .grow i { height: 12px; width: 45%; }
+.f5skel .grow i + i { width: 75%; margin-top: 8px; height: 10px; }
+@keyframes skel { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .f5skel i { animation: none; } }

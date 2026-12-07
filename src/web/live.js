@@ -180,6 +180,7 @@ if (APP5) {
   }
 
   // ---------- catalogue, units and bookings from the server ----------
+  let catalog5 = false;
   function applyCatalog(categories) {
     const K = { CHECKUP: 'q', STANDARD: 's', MAJOR: 'm' };
     OLD_TILES.splice(0, OLD_TILES.length);
@@ -444,7 +445,12 @@ if (APP5) {
     .replace(/(aria-label="Edit time">[\s\S]*?<\/button><\/div>)/, `$1${whenSeg5()}`)
     .replace('<section class="f5card f5fare">', `${problem5()}<section class="f5card f5fare">`);
   const homeLive = S['a-home'];
-  S['a-home'] = () => homeLive().replace(/<h2 class="f4h">Recent jobs in your building<\/h2><div class="f4jobs">[\s\S]*?<\/div>/, '');
+  // Until the catalogue answers, Home shows placeholder rows instead of the old offline list.
+  const skel5 = `<div class="f4svcs f5skel" aria-busy="true" aria-label="Loading services">${'<span class="f4svc"><i></i><span class="grow"><i></i><i></i></span></span>'.repeat(4)}</div>`;
+  S['a-home'] = () => {
+    const h = homeLive().replace(/<h2 class="f4h">Recent jobs in your building<\/h2><div class="f4jobs">[\s\S]*?<\/div>/, '');
+    return catalog5 || st.search.trim() ? h : h.replace(/<div class="f4svcs">[\s\S]*?<\/div>/, skel5);
+  };
 
   // Find your Manong: a queue (marn, 2026-11-30). Manongs who accept the request line up in the order
   // they accepted, all at your price; you pick one. No negotiation before the job: your price is the
@@ -1103,6 +1109,8 @@ if (APP5) {
   // The catalogue is public, so guests see real services and prices too.
   api5('GET', '/categories').then(({ categories }) => {
     applyCatalog(categories);
+  }).catch(() => {}).finally(() => {
+    catalog5 = true; // on failure the built-in list stays, which beats placeholders forever
     if (['a-home', 'a-service', 'a-welcome'].includes(st.screen)) render();
-  }).catch(() => {});
+  });
 }

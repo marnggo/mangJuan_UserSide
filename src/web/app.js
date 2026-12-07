@@ -245,6 +245,7 @@ function every(ms, fn) {
   timers.push(setInterval(fn, ms));
 }
 function go(screen, opts = {}) {
+  navDir = opts.reset ? 'tab' : 'fwd';
   if (!opts.replace) st.stack.push(st.screen);
   if (opts.reset) st.stack = [];
   st.screen = screen;
@@ -253,13 +254,14 @@ function go(screen, opts = {}) {
   render(true);
 }
 function back() {
+  navDir = 'back';
   st.screen = st.stack.pop() || VARIANTS[st.variant].start;
   st.sheet = null;
   render(true);
 }
 function toast(msg) {
   phone.querySelector('.toast')?.remove();
-  phone.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${esc(msg)}</div>`);
+  phone.insertAdjacentHTML('beforeend', `<div class="toast" role="status" data-t="${Date.now()}">${esc(msg)}</div>`);
 }
 function sheet(type, data = {}) {
   st.sheet = { type, ...data };
@@ -1350,8 +1352,13 @@ const SIM = {
 };
 
 // ---------- render ----------
+// Every render rebuilds the phone, so motion is put back on purpose: the screen slides in, the tapped
+// control pops, a sheet opens once and slides away when closed, and a fresh toast survives the rebuild.
+let navDir = 'fwd', tapSel = null, sheetWas = null;
 function render(screenChanged) {
   if (screenChanged) clearTimers();
+  const oldScrim = !st.sheet && phone.querySelector('.scrim');
+  const oldToast = phone.querySelector('.toast');
   const v = st.variant;
   const f = flow();
   const scrollEl = phone.querySelector('.screen .scroll');
@@ -1371,6 +1378,20 @@ function render(screenChanged) {
       <button class="${st.call.spk ? 'on' : ''}" data-act="callToggle" data-arg="spk" aria-label="Speaker">${ic('speaker')}</button></div></div>`;
   }
   phone.innerHTML = `<div class="screen">${body}</div>${overlay}`;
+  if (screenChanged) phone.firstElementChild.classList.add(`enter-${navDir}`);
+  if (st.sheet && st.sheet.type === sheetWas && !screenChanged) phone.querySelector('.scrim')?.classList.add('still');
+  sheetWas = st.sheet?.type || null;
+  if (oldScrim && !screenChanged) {
+    oldScrim.classList.add('leaving');
+    phone.append(oldScrim);
+    setTimeout(() => oldScrim.remove(), 240);
+  }
+  const toastAge = oldToast ? Date.now() - oldToast.dataset.t : Infinity;
+  if (toastAge < 2300) {
+    oldToast.style.animationDelay = `-${toastAge}ms`;
+    phone.append(oldToast);
+  }
+  if (tapSel && !screenChanged) phone.querySelector(tapSel)?.classList.add('tapped');
   if (keepScroll) phone.querySelector('.screen .scroll')?.scrollTo(0, keepScroll);
   if (focused) {
     const el = phone.querySelector(`[data-model="${focused}"]`);
@@ -1456,7 +1477,13 @@ phone.addEventListener('click', (e) => {
   }
   if (el.tagName === 'LABEL') return; // file input labels open the picker natively
   e.preventDefault();
-  ACT[el.dataset.act]?.(el.dataset.arg, el, e);
+  const { act, arg } = el.dataset;
+  tapSel = `[data-act="${CSS.escape(act)}"]${arg == null ? '' : `[data-arg="${CSS.escape(arg)}"]`}`;
+  try {
+    ACT[act]?.(arg, el, e);
+  } finally {
+    tapSel = null;
+  }
 });
 phone.addEventListener('input', (e) => {
   const t = e.target;
