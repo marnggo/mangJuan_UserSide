@@ -435,7 +435,8 @@ export function pgStore(getDb) {
             )
           : [],
         q(
-          `SELECT ${ATTACHMENT} FROM aide_booking_attachments WHERE booking_id = $1 ORDER BY created_at`,
+          `SELECT ${ATTACHMENT} FROM aide_booking_attachments
+           WHERE booking_id = $1 AND attachment_type = 'booking_photo' ORDER BY created_at`,
           [id],
         ),
       ]);
@@ -448,14 +449,16 @@ export function pgStore(getDb) {
         attachments,
       };
     },
+    // Rows typed 'part' or 'receipt' are the Manong's billing photos (Team 2), not ours.
     // A request photo, while nobody is booked yet and fewer than `max` are saved.
     // Returns the row, or null when the request is closed or full.
     addAttachment(residentId, bookingId, path, max) {
       return one(
-        `INSERT INTO aide_booking_attachments (booking_id, file_url)
-         SELECT booking_id, $3 FROM usr_bookings
+        `INSERT INTO aide_booking_attachments (booking_id, file_url, attachment_type)
+         SELECT booking_id, $3, 'booking_photo' FROM usr_bookings
          WHERE booking_id = $1 AND resident_id = $2 AND status = ANY($4)
-           AND (SELECT count(*) FROM aide_booking_attachments a WHERE a.booking_id = $1) < $5
+           AND (SELECT count(*) FROM aide_booking_attachments a
+                WHERE a.booking_id = $1 AND a.attachment_type = 'booking_photo') < $5
          RETURNING ${ATTACHMENT}`,
         [bookingId, residentId, path, OPEN, max],
       );
@@ -681,7 +684,8 @@ export function pgStore(getDb) {
           [ids],
         ),
         q(
-          `SELECT ${ATTACHMENT} FROM aide_booking_attachments WHERE booking_id = ANY($1) ORDER BY created_at`,
+          `SELECT ${ATTACHMENT} FROM aide_booking_attachments
+           WHERE booking_id = ANY($1) AND attachment_type = 'booking_photo' ORDER BY created_at`,
           [ids],
         ),
       ]);

@@ -42,7 +42,7 @@ CREATE TABLE public.adm_tickets (ticket_id uuid NOT NULL, ticket_category citext
 CREATE TABLE public.aide_aides (id uuid NOT NULL, first_name text NOT NULL, middle_name text, last_name text NOT NULL, suffix text, birthdate date NOT NULL, email text, creation_date date NOT NULL, is_active boolean NOT NULL, profile_photo_path text, last_latitude numeric, last_longitude numeric, last_location_ping timestamp without time zone, rating numeric, jobs_count integer, phone_number text NOT NULL, is_deleted boolean NOT NULL);
 CREATE TABLE public.aide_aides_category (aide_id uuid NOT NULL, category_id uuid NOT NULL);
 CREATE TABLE public.aide_aides_service_categories (aide_id uuid NOT NULL, service_category_id uuid NOT NULL, aide_name text, service_type text);
-CREATE TABLE public.aide_booking_attachments (photo_id uuid NOT NULL, booking_id uuid NOT NULL, file_url text NOT NULL, created_at timestamp with time zone NOT NULL);
+CREATE TABLE public.aide_booking_attachments (photo_id uuid NOT NULL, booking_id uuid NOT NULL, file_url text NOT NULL, created_at timestamp with time zone NOT NULL, attachment_type text);
 CREATE TABLE public.aide_condo_distances (aide_id uuid NOT NULL, condo_building_id uuid NOT NULL, distance_meters numeric NOT NULL, origin_latitude numeric NOT NULL, origin_longitude numeric NOT NULL, updated_at timestamp with time zone NOT NULL);
 CREATE TABLE public.aide_condominium_accreditations (aide_id uuid NOT NULL, condo_building_id uuid NOT NULL, accreditation_status text NOT NULL, accreditation_pass_code text);
 CREATE TABLE public.aide_locations (aide_id uuid NOT NULL, last_latitude numeric NOT NULL, last_longitude numeric NOT NULL, last_location_ping timestamp with time zone NOT NULL, updated_at timestamp with time zone NOT NULL);
@@ -1076,6 +1076,7 @@ ALTER TABLE public.adm_tickets ADD CONSTRAINT chk_adm_tickets_soft_delete CHECK 
 ALTER TABLE public.aide_aides ADD CONSTRAINT aides_pkey PRIMARY KEY (id);
 ALTER TABLE public.aide_aides_category ADD CONSTRAINT aide_aides_category_pkey PRIMARY KEY (aide_id, category_id);
 ALTER TABLE public.aide_aides_service_categories ADD CONSTRAINT aide_aides_service_categories_pkey PRIMARY KEY (aide_id, service_category_id);
+ALTER TABLE public.aide_booking_attachments ADD CONSTRAINT aide_booking_attachments_attachment_type_check CHECK ((attachment_type = ANY (ARRAY['booking_photo'::text, 'part'::text, 'receipt'::text])));
 ALTER TABLE public.aide_booking_attachments ADD CONSTRAINT usr_booking_completion_photos_pkey PRIMARY KEY (photo_id);
 ALTER TABLE public.aide_condo_distances ADD CONSTRAINT aide_condo_distances_pkey PRIMARY KEY (aide_id, condo_building_id);
 ALTER TABLE public.aide_condominium_accreditations ADD CONSTRAINT aide_condominium_accreditations_pkey PRIMARY KEY (aide_id, condo_building_id);
